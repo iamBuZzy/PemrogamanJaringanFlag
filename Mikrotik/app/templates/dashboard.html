@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>MNMS — Network Operations</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-lockup">
+      <div class="brand-icon"><span class="brand-pulse"></span><span class="brand-m">M</span></div>
+      <div class="brand-copy"><strong>MNMS</strong><small>NETWORK OPERATIONS</small></div>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Tutup menu">×</button>
+    </div>
+
+    <div class="nav-section-label">WORKSPACE</div>
+    <nav class="side-nav" aria-label="Navigasi utama">
+      <a class="side-link active" href="#overview"><span class="nav-icon">◫</span><span>Overview</span><span class="active-marker"></span></a>
+      <a class="side-link" href="#interfaces"><span class="nav-icon">▤</span><span>Interfaces</span><span class="nav-count" id="navInterfaceCount">—</span></a>
+      <a class="side-link disabled" href="#" aria-disabled="true"><span class="nav-icon">⌁</span><span>IP Address</span><em>SOON</em></a>
+      <a class="side-link disabled" href="#" aria-disabled="true"><span class="nav-icon">▦</span><span>DHCP Server</span><em>SOON</em></a>
+      <a class="side-link disabled" href="#" aria-disabled="true"><span class="nav-icon">⇅</span><span>Bandwidth</span><em>SOON</em></a>
+      <a class="side-link disabled" href="#" aria-disabled="true"><span class="nav-icon">⬡</span><span>Firewall</span><em>SOON</em></a>
+    </nav>
+
+    <div class="nav-section-label system-label">SYSTEM</div>
+    <nav class="side-nav">
+      <a class="side-link" href="#system"><span class="nav-icon">⚙</span><span>Router Information</span></a>
+      <a class="side-link" href="#connection"><span class="nav-icon">⌘</span><span>Connection</span></a>
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-router-card">
+      <div class="mini-router-icon">⌁</div>
+      <div class="sidebar-router-copy"><span>CONNECTED ROUTER</span><strong id="sideRouterName">MikroTik</strong><small id="sideRouterIp">192.168.22.1</small></div>
+      <span class="tiny-online" id="sideOnlineDot"></span>
+    </div>
+    <div class="sidebar-foot"><span class="sidebar-version">MNMS <b>v1.1</b></span><span>Monitoring mode</span></div>
+  </aside>
+
+  <main class="main-area" id="overview">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu">☰</button>
+        <div class="breadcrumb-line"><span>Workspace</span><i>/</i><strong>Overview</strong></div>
+      </div>
+      <div class="topbar-actions">
+        <div class="connection-chip" id="connectionChip"><span class="connection-dot"></span><span id="connectionText">Menghubungkan...</span></div>
+        <button class="refresh-button" id="refreshButton"><span class="refresh-symbol">↻</span><span>Refresh data</span></button>
+        <div class="avatar">MN</div>
+      </div>
+    </header>
+
+    <section class="page-content">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">NETWORK CONTROL CENTER</div>
+          <h1>Network overview<span class="heading-period">.</span></h1>
+          <p class="page-subtitle">Pantau kondisi dan performa router MikroTik dari satu tempat.</p>
+        </div>
+        <div class="updated-block"><span class="updated-label">LAST UPDATED</span><strong id="lastUpdated">Belum ada data</strong><small>Auto refresh setiap 15 detik</small></div>
+      </div>
+
+      <div class="alert alert-danger d-none error-banner" id="errorAlert" role="alert"></div>
+
+      <section class="router-hero" id="connection">
+        <div class="hero-grid-glow"></div>
+        <div class="hero-main">
+          <div class="router-symbol"><span>⌁</span><i></i></div>
+          <div class="hero-copy">
+            <div class="hero-kicker"><span class="hero-live-dot"></span> ROUTER DEVICE</div>
+            <h2 id="routerIdentity">Mengambil identitas router...</h2>
+            <p id="routerSubtitle">MikroTik · Network device</p>
+            <div class="hero-meta"><span class="meta-pill"><span class="meta-led"></span><b id="routerVersion">RouterOS —</b></span><span class="meta-address">⌖ <span id="routerAddress">192.168.22.1</span></span></div>
+          </div>
+        </div>
+        <div class="hero-side">
+          <div class="hero-side-label">SYSTEM UPTIME</div>
+          <div class="hero-uptime" id="uptimeValue">—</div>
+          <div class="hero-side-caption">Since last reboot</div>
+        </div>
+      </section>
+
+      <div class="section-heading"><div><span class="section-kicker">LIVE METRICS</span><h3>Performance snapshot</h3></div><span class="live-indicator"><i></i> LIVE MONITORING</span></div>
+
+      <section class="metric-grid">
+        <article class="metric-card metric-cpu">
+          <div class="metric-top"><div class="metric-icon cpu-icon">⌁</div><span class="metric-label">CPU LOAD</span><span class="metric-context">PROCESSOR</span></div>
+          <div class="metric-value-row"><strong id="cpuValue">—</strong><span>%</span></div>
+          <div class="metric-track"><div class="metric-fill cpu-fill" id="cpuBar"></div></div>
+          <div class="metric-foot"><span id="cpuDescription">CPU utilization</span><span class="metric-foot-value" id="cpuState">—</span></div>
+        </article>
+        <article class="metric-card metric-memory">
+          <div class="metric-top"><div class="metric-icon memory-icon">▥</div><span class="metric-label">MEMORY USAGE</span><span class="metric-context">RAM</span></div>
+          <div class="metric-value-row"><strong id="memoryValue">—</strong><span>%</span></div>
+          <div class="metric-track"><div class="metric-fill memory-fill" id="memoryBar"></div></div>
+          <div class="metric-foot"><span id="memoryInfo">Menunggu data memori</span><span class="metric-foot-value" id="memoryState">—</span></div>
+        </article>
+        <article class="metric-card metric-uptime">
+          <div class="metric-top"><div class="metric-icon uptime-icon">◷</div><span class="metric-label">SYSTEM UPTIME</span><span class="metric-context">AVAILABILITY</span></div>
+          <div class="metric-value-row uptime-metric-value"><strong id="uptimeMetric">—</strong></div>
+          <div class="metric-track"><div class="metric-fill uptime-fill" style="width:100%"></div></div>
+          <div class="metric-foot"><span>Router operating time</span><span class="metric-foot-value">RUNNING</span></div>
+        </article>
+        <article class="metric-card metric-interface">
+          <div class="metric-top"><div class="metric-icon interface-icon">▤</div><span class="metric-label">ACTIVE INTERFACES</span><span class="metric-context">PORTS</span></div>
+          <div class="metric-value-row interface-metric-value"><strong id="activeInterfaces">—</strong><span id="totalInterfaces">/ —</span></div>
+          <div class="metric-track"><div class="metric-fill interface-fill" id="interfaceBar"></div></div>
+          <div class="metric-foot"><span>Interfaces running</span><span class="metric-foot-value" id="interfaceState">—</span></div>
+        </article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel interface-panel" id="interfaces">
+          <div class="panel-heading"><div><span class="section-kicker">NETWORK PORTS</span><h3>Interface overview</h3><p>Daftar interface yang terdeteksi pada router.</p></div><span class="table-count" id="interfaceCount">— interfaces</span></div>
+          <div class="table-responsive">
+            <table class="table interface-table align-middle mb-0">
+              <thead><tr><th>INTERFACE</th><th>TYPE</th><th>MAC ADDRESS</th><th>STATUS</th></tr></thead>
+              <tbody id="interfaceTable"><tr><td colspan="4" class="table-placeholder"><span class="loading-ring"></span> Mengambil data interface...</td></tr></tbody>
+            </table>
+          </div>
+          <div class="panel-bottom-note"><span class="note-check">✓</span> Data interface dibaca langsung dari RouterOS REST API.</div>
+        </article>
+
+        <article class="panel system-panel" id="system">
+          <div class="panel-heading"><div><span class="section-kicker">DEVICE DETAILS</span><h3>Router information</h3><p>Informasi perangkat dan sistem operasi.</p></div><div class="system-icon">⌘</div></div>
+          <div class="system-list">
+            <div class="system-row"><span>Board model</span><strong id="boardName">—</strong></div>
+            <div class="system-row"><span>Architecture</span><strong id="architecture">—</strong></div>
+            <div class="system-row"><span>Processor</span><strong id="processor">—</strong></div>
+            <div class="system-row"><span>CPU frequency</span><strong id="cpuFrequency">—</strong></div>
+            <div class="system-row"><span>CPU cores</span><strong id="cpuCount">—</strong></div>
+            <div class="system-row"><span>Platform</span><strong id="platform">—</strong></div>
+          </div>
+          <div class="system-footer"><span class="shield-mark">◈</span><span>Read-only monitoring connection</span></div>
+        </article>
+      </section>
+
+      <footer class="page-footer"><span><b>MNMS</b> · MikroTik Network Management System</span><span>Connected through RouterOS REST API <i>•</i> <span id="footerRouter">192.168.22.1</span></span></footer>
+    </section>
+  </main>
+</div>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+</body>
+</html>

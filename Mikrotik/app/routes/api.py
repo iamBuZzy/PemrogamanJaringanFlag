@@ -1,4 +1,3 @@
-"""REST API internal yang dipanggil oleh JavaScript frontend."""
 from flask import Blueprint, current_app, jsonify
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
@@ -15,11 +14,9 @@ def health():
 
 @api_bp.get("/dashboard")
 def dashboard_data():
-    data = get_service().get_dashboard()
-    return jsonify({"success": True, "data": data})
+    return jsonify({"success": True, "data": get_service().get_dashboard()})
 
 
 @api_bp.get("/interfaces")
 def interfaces_data():
-    data = get_service().get_interfaces()
-    return jsonify({"success": True, "data": data})
+    return jsonify({"success": True, "data": get_service().get_interfaces()})

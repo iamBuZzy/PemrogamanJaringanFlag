@@ -1,54 +1,30 @@
-
-"""Application factory Flask untuk MNMS."""
-
+"""Application factory MNMS."""
 from flask import Flask, jsonify
 
 from app.config import Config
-from app.integrations.routeros_client import (
-    RouterOSClient,
-    RouterOSError
-)
+from app.integrations.routeros_client import RouterOSClient, RouterOSError
 from app.services.mikrotik_service import MikroTikService
 from app.routes.pages import pages_bp
 from app.routes.api import api_bp
 
 
-def create_app():
-    # Membuat aplikasi Flask
-    aplikasi = Flask(__name__)
+def create_app() -> Flask:
+    app = Flask(__name__)
+    app.config.from_object(Config)
 
-    # Memuat konfigurasi
-    aplikasi.config.from_object(Config)
+    client = RouterOSClient(app.config)
+    app.extensions["mikrotik_service"] = MikroTikService(client)
 
-    # Membuat koneksi ke MikroTik
-    router_client = RouterOSClient(aplikasi.config)
+    app.register_blueprint(pages_bp)
+    app.register_blueprint(api_bp)
 
-    # Membuat service MikroTik
-    aplikasi.extensions["mikrotik_service"] = (
-        MikroTikService(router_client)
-    )
+    @app.errorhandler(RouterOSError)
+    def handle_router_error(error: RouterOSError):
+        app.logger.warning("RouterOS request gagal: %s", error)
+        return jsonify({"success": False, "message": str(error)}), error.status_code
 
-    # Mendaftarkan Blueprint
-    aplikasi.register_blueprint(pages_bp)
-    aplikasi.register_blueprint(api_bp)
+    @app.errorhandler(404)
+    def not_found(_error):
+        return jsonify({"success": False, "message": "Halaman atau endpoint tidak ditemukan."}), 404
 
-    # Menangani error komunikasi MikroTik
-    @aplikasi.errorhandler(RouterOSError)
-    def handle_router_error(error):
-        aplikasi.logger.warning(
-            "RouterOS request gagal: %s", error
-        )
-
-        return jsonify({
-            "success": False,
-            "message": str(error)
-        }), error.status_code
-
-    @aplikasi.errorhandler(404)
-    def not_found(error):
-        return jsonify({
-            "success": False,
-            "message": "Endpoint atau halaman tidak ditemukan."
-        }), 404
-
-    return aplikasi
+    return app
