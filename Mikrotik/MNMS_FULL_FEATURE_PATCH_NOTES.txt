@@ -1,0 +1,56 @@
+MNMS FULL FEATURE PATCH - Flask edition
+
+This patch extends the existing Flask + HTML/CSS/JavaScript project. It is not a replacement app.
+It keeps the existing dark navy/cyan visual theme and the current .env configuration.
+
+MODULES ENABLED
+- Overview: CPU, RAM, uptime, router identity, and interface summary.
+- Interfaces: complete interface list, type, MAC address, MTU, running and disabled state.
+- IP Address: address, network, interface, dynamic/static, status, and comment.
+- DHCP Server: DHCP server list, network options, and current leases.
+- Bandwidth: one-time RX/TX bit-rate sample and packet rates for running interfaces.
+- Firewall: Filter Rules and NAT Rules, including counters and enabled/disabled state.
+- Routing: RouterOS v7 routing table, gateway, routing table, distance, and route status.
+- Router Information: identity, resources, clock, packages, user accounts, and groups.
+- Connection: a real RouterOS REST read request and transport/read-only status.
+
+INSTALL
+1. Stop Flask with Ctrl+C.
+2. Extract this ZIP into the repository root, e.g. D:\PemrogamanJaringanFlag.
+3. Allow files under Mikrotik\app and the patch notes to be overwritten.
+4. Do NOT delete or overwrite your existing Mikrotik\.env.
+5. Start the app using the same local preview command used previously:
+   cd D:\PemrogamanJaringanFlag\Mikrotik
+   .\.venv\Scripts\Activate.ps1
+   python -c "import run; run.app.run(host='127.0.0.1', port=5000, debug=False)"
+6. Open http://127.0.0.1:5000 and visit each sidebar module.
+
+API ROUTES ADDED
+GET /api/dhcp
+GET /api/bandwidth
+GET /api/firewall
+GET /api/routes
+GET /api/system
+GET /api/connection
+Existing endpoints retained:
+GET /api/health
+GET /api/dashboard
+GET /api/interfaces
+GET /api/ip-addresses
+
+READ-ONLY BOUNDARY
+All configuration tables are read using RouterOS REST GET requests.
+Bandwidth uses the RouterOS /interface/monitor-traffic command with once="" via POST,
+which returns a single traffic sample. This does not add, modify, enable, disable, or delete
+router configuration. The client exposes no generic write method and the Flask API has no
+configuration mutation endpoints.
+
+NOTES
+- The patch intentionally does not include .env, credentials, certificates, .git, or .venv.
+- Existing MikroTik CA configuration remains in place.
+- The REST account needs read and rest-api access for relevant RouterOS menus. The ability to
+  run monitor-traffic may depend on the RouterOS user's command policies.
+- RouterOS v7 routing table is read from /routing/route.
+- Empty tables mean the router has no entries for that feature; they are not filled with demo data.
+- This patch was syntax-checked and service-layer smoke-tested with simulated RouterOS responses.
+  It still requires live validation against the physical router for menu-specific permissions/data.
