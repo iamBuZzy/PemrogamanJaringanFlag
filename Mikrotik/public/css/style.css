@@ -24,3 +24,52 @@
 .module-view{display:none}.module-view.active{display:block}.global-alert{background:rgba(251,113,133,.09);border:1px solid rgba(251,113,133,.23);color:#ffb6c1;border-radius:9px;font-size:11px;padding:11px 14px;margin:0 0 18px}.module-error{background:rgba(251,113,133,.09);border:1px solid rgba(251,113,133,.23);color:#ffb6c1;border-radius:9px;font-size:11px;padding:11px 14px;margin:0 0 16px}.module-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 17px}.stat-card{background:linear-gradient(145deg,#111f31,#101b2b);border:1px solid var(--line);border-radius:11px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}.stat-card span{font-size:10px;color:#8498b0}.stat-card strong{font:700 21px Manrope;color:#e6f2ff}.module-panel{margin-top:17px}.panel-actions{display:flex;align-items:center;gap:9px}.module-search{width:min(270px,42vw);height:34px;border:1px solid rgba(125,160,196,.2);border-radius:7px;background:#0d1929;color:#e1edf8;padding:0 11px;font:500 10px 'DM Sans',sans-serif;outline:none}.module-search:focus{border-color:rgba(99,215,232,.6);box-shadow:0 0 0 3px rgba(99,215,232,.07)}.module-search::placeholder{color:#61758e}.text-link{font-size:9px;color:#78dce5;text-decoration:none;white-space:nowrap}.text-link:hover{color:#c2f5f7}.status-pill.info{background:rgba(110,156,255,.13);color:#9cbbff}.status-pill.info:before{background:#78a4ff;box-shadow:0 0 5px rgba(120,164,255,.5)}.rate-rx{color:#72d7b2;font-weight:700}.rate-tx{color:#86b5ff;font-weight:700}.system-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.connection-detail-panel{padding-bottom:5px}.connection-detail-status{display:flex;align-items:center;gap:16px;padding:23px 22px;border-bottom:1px solid var(--line)}.connection-large-dot{width:13px;height:13px;flex:0 0 13px;border-radius:50%;background:#fb7185;box-shadow:0 0 10px rgba(251,113,133,.4)}.connection-large-dot.online{background:#49d6a0;box-shadow:0 0 11px rgba(73,214,160,.65)}.connection-detail-status h2{font:700 20px Manrope;color:#e9f4fd;margin:0}.connection-detail-status p{font-size:10px;color:#8398b0;margin:6px 0 0}.connection-detail-panel .system-list{padding:8px 22px 12px}.connection-detail-panel .system-row{font-size:10px;padding:13px 0}.security-note{margin-top:17px;padding:17px 19px;border:1px solid rgba(99,215,232,.15);border-radius:10px;background:rgba(40,126,146,.07)}.security-note strong{font:700 11px Manrope;color:#8fe3e9}.security-note p{font-size:10px;color:#8ca1b8;margin:7px 0 0;line-height:1.7}.table-responsive{max-width:100%}.module-view .panel{min-width:0}.module-view .interface-table{min-width:660px}.module-view .table-placeholder{line-height:1.6}
 @media(max-width:1050px){.system-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.module-stats{gap:8px}.stat-card{padding:13px 12px;align-items:flex-start;flex-direction:column}.stat-card strong{font-size:18px}.system-info-grid{grid-template-columns:1fr}.panel-actions{align-items:flex-end;flex-direction:column}.module-search{width:100%;max-width:100%}.connection-detail-status{padding:18px 15px}.connection-detail-status h2{font-size:17px}}
+
+
+/* IP Address local CRUD demo: same dark navy/cyan visual language as the existing MNMS UI. */
+.ip-mode-switch{display:inline-flex;gap:5px;padding:4px;margin:0 0 16px;background:#0d1929;border:1px solid rgba(125,160,196,.18);border-radius:9px}
+.ip-mode-button{border:0;border-radius:6px;padding:8px 13px;background:transparent;color:#8ca1b8;font:600 10px 'DM Sans',sans-serif;cursor:pointer;transition:background .18s ease,color .18s ease}
+.ip-mode-button.active{background:rgba(99,215,232,.13);color:#9debf0;box-shadow:inset 0 0 0 1px rgba(99,215,232,.18)}
+.local-demo-warning{display:flex;flex-direction:column;gap:5px;margin:0 0 15px;padding:12px 15px;border:1px solid rgba(243,189,104,.2);border-radius:9px;background:rgba(243,189,104,.055);color:#b8c6d6;font-size:10px;line-height:1.6}
+.local-demo-warning strong{color:#f2c77f;font-size:9px;letter-spacing:.7px}
+.ip-panel-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ip-primary-button,.ip-secondary-button,.ip-row-button{border-radius:7px;padding:8px 12px;font:600 10px 'DM Sans',sans-serif;cursor:pointer;transition:filter .18s ease,background .18s ease}
+.ip-primary-button{border:1px solid rgba(99,215,232,.35);background:rgba(65,189,202,.15);color:#9debf0}
+.ip-primary-button:hover{background:rgba(65,189,202,.24)}
+.ip-secondary-button{border:1px solid rgba(125,160,196,.2);background:#142338;color:#aabbd0}
+.ip-secondary-button:hover{background:#1b3049}
+.ip-crud-table{min-width:800px}
+.ip-row-actions{white-space:nowrap}
+.ip-row-button{padding:5px 8px;margin-right:5px;border:1px solid rgba(99,215,232,.19);background:rgba(99,215,232,.07);color:#94dfe8;font-size:9px}
+.ip-row-button.danger{border-color:rgba(251,113,133,.2);background:rgba(251,113,133,.07);color:#f5a0ad}
+.ip-row-button:hover{filter:brightness(1.2)}
+.ip-local-feedback{min-height:20px;margin-top:9px;color:#71d9b1;font-size:10px}
+.ip-local-feedback.error{color:#f5a0ad}
+.mnms-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px}
+.mnms-modal-backdrop{position:absolute;inset:0;background:rgba(1,7,15,.78);backdrop-filter:blur(4px)}
+.mnms-dialog{position:relative;width:min(100%,510px);padding:22px;background:linear-gradient(150deg,#14243a,#0f1b2b);border:1px solid rgba(132,174,211,.2);border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.48)}
+.mnms-dialog-heading{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:20px}
+.mnms-dialog-heading h3{margin:5px 0 0;color:#e6f2ff;font:700 17px Manrope,sans-serif}
+.mnms-dialog-heading p{margin:6px 0 0;color:#8298b2;font-size:10px}
+.mnms-dialog-close{border:0;background:transparent;color:#91a5bb;font-size:25px;line-height:1;cursor:pointer}
+.mnms-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mnms-field{display:flex;flex-direction:column;gap:7px;color:#8da3bc;font-size:9px;letter-spacing:.55px;font-weight:700}
+.mnms-field-wide{grid-column:1/-1}
+.mnms-field input,.mnms-field select,.mnms-field textarea{width:100%;border:1px solid rgba(125,160,196,.22);border-radius:7px;background:#0b1726;color:#e1edf8;padding:10px 11px;font:500 11px 'DM Sans',sans-serif;outline:none;letter-spacing:0}
+.mnms-field input:focus,.mnms-field select:focus,.mnms-field textarea:focus{border-color:rgba(99,215,232,.6);box-shadow:0 0 0 3px rgba(99,215,232,.07)}
+.mnms-field textarea{resize:vertical}
+.mnms-field small{color:#6f849d;font-size:9px;font-weight:400;letter-spacing:0}
+.mnms-form-error{margin-top:13px;padding:9px 11px;border:1px solid rgba(251,113,133,.2);border-radius:7px;background:rgba(251,113,133,.07);color:#ffb2bd;font-size:10px}
+.mnms-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}
+@media(max-width:700px){.ip-panel-tools{width:100%;align-items:stretch}.ip-panel-tools .module-search{flex:1;min-width:150px}.ip-panel-tools .table-count{align-self:center}.mnms-dialog{padding:17px}.mnms-form-grid{grid-template-columns:1fr}.mnms-field-wide{grid-column:auto}}
+
+
+/* MNMS v2.0 Full CRUD controls & toast feedback */
+.panel-tools-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ip-row-button.warn{border-color:rgba(243,189,104,.24);background:rgba(243,189,104,.08);color:#f3c87b}
+.ip-row-button:disabled,.ip-primary-button:disabled{opacity:.55;cursor:not-allowed}
+.row-muted-tag{display:inline-block;padding:4px 8px;border-radius:6px;background:rgba(125,160,196,.08);color:#758aa3;font-size:8.5px;white-space:nowrap}
+.mnms-dialog{max-height:90vh;overflow-y:auto}
+.mnms-toast{position:fixed;right:24px;bottom:24px;z-index:1100;max-width:min(420px,calc(100vw - 32px));padding:12px 16px;border-radius:10px;border:1px solid rgba(72,214,160,.3);background:#102635;color:#bdf5de;font:500 11px 'DM Sans',sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.42);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+.mnms-toast.error{border-color:rgba(251,113,133,.35);background:#2a1522;color:#ffc2cc}
+.mnms-toast.show{opacity:1;transform:translateY(0);pointer-events:auto}

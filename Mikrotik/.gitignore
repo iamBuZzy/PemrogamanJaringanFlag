@@ -1,11 +1,10 @@
 .venv/
 venv/
-.env
 __pycache__/
 *.py[cod]
-.pytest_cache/
-.DS_Store
-# Local environment variables
 .env
 .env.*
 !.env.example
+certs/*.key
+.DS_Store
+Thumbs.db

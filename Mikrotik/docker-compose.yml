@@ -1,0 +1,11 @@
+services:
+  mnms-web:
+    build: .
+    container_name: mnms-mikrotik-web
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${APP_PORT:-5000}:5000"
+    volumes:
+      - ./certs:/app/certs:ro
