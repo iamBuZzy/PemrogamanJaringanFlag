@@ -73,3 +73,28 @@
 .mnms-toast{position:fixed;right:24px;bottom:24px;z-index:1100;max-width:min(420px,calc(100vw - 32px));padding:12px 16px;border-radius:10px;border:1px solid rgba(72,214,160,.3);background:#102635;color:#bdf5de;font:500 11px 'DM Sans',sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.42);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .22s ease,transform .22s ease}
 .mnms-toast.error{border-color:rgba(251,113,133,.35);background:#2a1522;color:#ffc2cc}
 .mnms-toast.show{opacity:1;transform:translateY(0);pointer-events:auto}
+
+/* Login & topbar session controls (MNMS dark navy & cyan theme) */
+.user-session-badge{height:30px;padding:0 10px;border:1px solid rgba(99,215,232,.2);border-radius:20px;background:rgba(99,215,232,.07);color:#a9e4e4;font-size:10px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.user-session-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px rgba(99,215,232,.65)}
+.logout-form{margin:0;display:flex;align-items:center}
+.logout-button{height:30px;padding:0 11px;border:1px solid rgba(251,113,133,.28);border-radius:8px;background:rgba(251,113,133,.09);color:#ffb6c1;font:600 10px 'DM Sans',sans-serif;cursor:pointer;transition:.18s ease;white-space:nowrap}
+.logout-button:hover{background:rgba(251,113,133,.2);border-color:rgba(251,113,133,.5);color:#fff}
+@media(max-width:560px){.user-session-badge{display:none}.logout-button{padding:0 9px;font-size:9px}}
+
+.login-body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 15%,rgba(52,174,196,.12),transparent 42%),radial-gradient(circle at 82% 85%,rgba(110,156,255,.1),transparent 45%),var(--bg);display:grid;place-items:center;padding:20px}
+.login-shell{width:100%;max-width:430px}
+.login-card{background:linear-gradient(150deg,#122236,#0e1928);border:1px solid rgba(99,215,232,.2);border-radius:16px;padding:28px 26px 22px;box-shadow:0 24px 64px rgba(0,0,0,.45)}
+.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.login-tls-badge{margin-left:auto;padding:4px 8px;border-radius:6px;border:1px solid rgba(72,214,160,.26);background:rgba(72,214,160,.1);color:#7ce4bd;font-size:9px;font-weight:700;letter-spacing:.9px}
+.login-heading h1{font:800 25px Manrope,sans-serif;letter-spacing:-.8px;margin:0;color:#f0f5fc}
+.login-heading p{margin:8px 0 0;color:#8799b2;font-size:11px;line-height:1.55}
+.login-heading code{color:#8be8f2;background:rgba(99,215,232,.1);padding:2px 6px;border-radius:5px;font-size:10px}
+.login-error{margin-top:16px;padding:10px 12px;border-radius:9px;border:1px solid rgba(251,113,133,.32);background:rgba(251,113,133,.1);color:#ffb6c1;font-size:11px;line-height:1.5}
+.login-form{display:grid;gap:15px;margin-top:20px}
+.login-submit{margin-top:4px;height:40px;border:1px solid rgba(99,215,232,.42);border-radius:9px;background:linear-gradient(135deg,rgba(65,189,202,.28),rgba(52,148,184,.24));color:#e6fbff;font:700 12px 'DM Sans',sans-serif;cursor:pointer;transition:.18s ease}
+.login-submit:hover{background:linear-gradient(135deg,rgba(65,189,202,.4),rgba(52,148,184,.34));border-color:rgba(99,215,232,.7);color:#fff}
+.login-submit:disabled{opacity:.65;cursor:wait}
+.login-foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;color:#7388a2;font-size:9.5px}
+.login-foot span{display:flex;align-items:center;gap:6px}
+.login-foot small{color:#60738e;font-size:9px}

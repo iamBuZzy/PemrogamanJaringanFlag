@@ -41,7 +41,7 @@
       <div class="sidebar-router-copy"><span>CONNECTED ROUTER</span><strong id="sideRouterName">MikroTik</strong><small id="sideRouterIp">{{ router_ip }}</small></div>
       <span class="tiny-online" id="sideOnlineDot"></span>
     </div>
-    <div class="sidebar-foot"><span class="sidebar-version">MNMS <b>v2.0</b></span><span>Full CRUD · Express</span></div>
+    <div class="sidebar-foot"><span class="sidebar-version">MNMS <b>v2.0</b></span><span>Full CRUD · Flask</span></div>
   </aside>
 
   <main class="main-area">
@@ -53,7 +53,11 @@
       <div class="topbar-actions">
         <div class="connection-chip offline" id="connectionChip"><span class="connection-dot"></span><span id="connectionText">Belum diperiksa</span></div>
         <button class="refresh-button" id="refreshButton"><span class="refresh-symbol">↻</span><span>Refresh data</span></button>
-        <div class="avatar">MN</div>
+        <div class="user-session-badge" title="Akun MikroTik aktif"><span class="user-session-dot"></span><span id="sessionUsername">{{ current_user }}</span></div>
+        <form method="post" action="/logout" class="logout-form">
+          <button type="submit" class="logout-button" id="logoutButton" title="Keluar dari sesi MNMS">Logout</button>
+        </form>
+        <div class="avatar">{{ current_user[:2]|upper if current_user else "MN" }}</div>
       </div>
     </header>
 
@@ -63,7 +67,7 @@
       <!-- OVERVIEW -->
       <section class="module-view active" id="view-overview" data-title="Overview">
         <div class="page-heading">
-          <div><div class="eyebrow">NETWORK CONTROL CENTER</div><h1>Network overview<span class="heading-period">.</span></h1><p class="page-subtitle">Pantau dan kelola konfigurasi router MikroTik melalui REST API Node.js Express.</p></div>
+          <div><div class="eyebrow">NETWORK CONTROL CENTER</div><h1>Network overview<span class="heading-period">.</span></h1><p class="page-subtitle">Pantau dan kelola konfigurasi router MikroTik melalui REST API Python Flask.</p></div>
           <div class="updated-block"><span class="updated-label">LAST UPDATED</span><strong class="last-updated">Belum ada data</strong><small>Auto refresh setiap 15 detik</small></div>
         </div>
         <section class="router-hero">
@@ -80,7 +84,7 @@
         </section>
         <div class="lower-grid overview-lower">
           <article class="panel"><div class="panel-heading"><div><span class="section-kicker">NETWORK PORTS</span><h3>Interface overview</h3><p>Ringkasan interface pada router.</p></div><a class="text-link" href="#interfaces">Kelola semua →</a></div><div class="table-responsive"><table class="table interface-table align-middle mb-0"><thead><tr><th>INTERFACE</th><th>TYPE</th><th>MAC ADDRESS</th><th>STATUS</th></tr></thead><tbody id="overviewInterfaceTable"><tr><td colspan="4" class="table-placeholder">Menunggu data...</td></tr></tbody></table></div></article>
-          <article class="panel system-panel"><div class="panel-heading"><div><span class="section-kicker">DEVICE DETAILS</span><h3>Router information</h3><p>Informasi perangkat dan sistem operasi.</p></div><div class="system-icon">⌘</div></div><div class="system-list"><div class="system-row"><span>Board model</span><strong id="boardName">—</strong></div><div class="system-row"><span>Architecture</span><strong id="architecture">—</strong></div><div class="system-row"><span>Processor</span><strong id="processor">—</strong></div><div class="system-row"><span>CPU frequency</span><strong id="cpuFrequency">—</strong></div><div class="system-row"><span>CPU cores</span><strong id="cpuCount">—</strong></div><div class="system-row"><span>Platform</span><strong id="platform">—</strong></div></div><div class="system-footer"><span class="shield-mark">◈</span><span>Node.js Express REST API · Full CRUD</span></div></article>
+          <article class="panel system-panel"><div class="panel-heading"><div><span class="section-kicker">DEVICE DETAILS</span><h3>Router information</h3><p>Informasi perangkat dan sistem operasi.</p></div><div class="system-icon">⌘</div></div><div class="system-list"><div class="system-row"><span>Board model</span><strong id="boardName">—</strong></div><div class="system-row"><span>Architecture</span><strong id="architecture">—</strong></div><div class="system-row"><span>Processor</span><strong id="processor">—</strong></div><div class="system-row"><span>CPU frequency</span><strong id="cpuFrequency">—</strong></div><div class="system-row"><span>CPU cores</span><strong id="cpuCount">—</strong></div><div class="system-row"><span>Platform</span><strong id="platform">—</strong></div></div><div class="system-footer"><span class="shield-mark">◈</span><span>Python Flask REST API · Full CRUD</span></div></article>
         </div>
       </section>
 
@@ -156,7 +160,7 @@
         <div class="page-heading"><div><div class="eyebrow">LIVE TRAFFIC &amp; BANDWIDTH LIMIT</div><h1>Bandwidth<span class="heading-period">.</span></h1><p class="page-subtitle">Pantau kecepatan RX/TX per interface dan atur batas bandwidth (Simple Queue) tiap port atau IP.</p></div><div class="updated-block"><span class="updated-label">LAST UPDATED</span><strong class="last-updated">Belum ada data</strong><small>Auto refresh setiap 60 detik</small></div></div>
         <div class="module-error alert alert-danger d-none" id="bandwidthError"></div>
         <div class="module-stats"><div class="stat-card"><span>Total RX</span><strong id="bandwidthRxTotal">—</strong></div><div class="stat-card"><span>Total TX</span><strong id="bandwidthTxTotal">—</strong></div><div class="stat-card"><span>Bandwidth limits</span><strong id="bandwidthInterfaceCount">—</strong></div></div>
-        <article class="panel module-panel"><div class="panel-heading"><div><span class="section-kicker">REAL-TIME SAMPLE</span><h3>Interface traffic</h3><p>Rate sesaat dalam bit per second; dihitung dari pembacaan REST API tanpa koneksi API binary.</p></div><span class="live-indicator"><i></i> LIVE SAMPLE</span></div><div class="table-responsive"><table class="table interface-table mb-0"><thead><tr><th>INTERFACE</th><th>DOWNLOAD / RX</th><th>UPLOAD / TX</th><th>RX PACKETS/S</th><th>TX PACKETS/S</th></tr></thead><tbody id="bandwidthTable"><tr><td colspan="5" class="table-placeholder">Menunggu sample traffic...</td></tr></tbody></table></div><div class="panel-bottom-note">✓ Menggunakan Express REST API <code>GET /rest/bandwidth</code> (murni HTTPS JSON REST, tanpa MikroTik Native API).</div></article>
+        <article class="panel module-panel"><div class="panel-heading"><div><span class="section-kicker">REAL-TIME SAMPLE</span><h3>Interface traffic</h3><p>Rate sesaat dalam bit per second; dihitung dari pembacaan REST API tanpa koneksi API binary.</p></div><span class="live-indicator"><i></i> LIVE SAMPLE</span></div><div class="table-responsive"><table class="table interface-table mb-0"><thead><tr><th>INTERFACE</th><th>DOWNLOAD / RX</th><th>UPLOAD / TX</th><th>RX PACKETS/S</th><th>TX PACKETS/S</th></tr></thead><tbody id="bandwidthTable"><tr><td colspan="5" class="table-placeholder">Menunggu sample traffic...</td></tr></tbody></table></div><div class="panel-bottom-note">✓ Menggunakan Python Flask REST API <code>GET /rest/bandwidth</code> (murni HTTPS JSON REST, tanpa MikroTik Native API).</div></article>
 
         <article class="panel module-panel">
           <div class="panel-heading ip-panel-heading">
@@ -278,13 +282,13 @@
 
       <!-- CONNECTION -->
       <section class="module-view" id="view-connection" data-title="Connection">
-        <div class="page-heading"><div><div class="eyebrow">CONNECTIVITY & SECURITY</div><h1>Connection<span class="heading-period">.</span></h1><p class="page-subtitle">Status koneksi aktual antara backend Node.js Express REST API dan RouterOS MikroTik.</p></div><div class="updated-block"><span class="updated-label">LAST CHECK</span><strong class="last-updated">Belum ada data</strong><small>Refresh untuk menguji koneksi ulang</small></div></div>
+        <div class="page-heading"><div><div class="eyebrow">CONNECTIVITY & SECURITY</div><h1>Connection<span class="heading-period">.</span></h1><p class="page-subtitle">Status koneksi aktual antara backend Python Flask REST API dan RouterOS MikroTik.</p></div><div class="updated-block"><span class="updated-label">LAST CHECK</span><strong class="last-updated">Belum ada data</strong><small>Refresh untuk menguji koneksi ulang</small></div></div>
         <div class="module-error alert alert-danger d-none" id="connectionError"></div>
-        <article class="panel connection-detail-panel"><div class="connection-detail-status"><span class="connection-large-dot" id="connectionLargeDot"></span><div><span class="section-kicker">REST API CONNECTIVITY</span><h2 id="connectionStatusTitle">Belum diperiksa</h2><p id="connectionStatusDescription">Tekan Refresh data untuk menguji koneksi REST API.</p></div></div><div class="system-list"><div class="system-row"><span>Router identity</span><strong id="connectionIdentity">—</strong></div><div class="system-row"><span>Router address</span><strong id="connectionRouterIp">{{ router_ip }}</strong></div><div class="system-row"><span>Web → Custom JS REST API</span><strong id="connectionWebApiUrl">/rest/* (Node.js Express)</strong></div><div class="system-row"><span>Express → Router HTTPS REST</span><strong id="connectionRestUrl">—</strong></div><div class="system-row"><span>Transport & Protocol</span><strong id="connectionTransport">—</strong></div><div class="system-row"><span>Access mode</span><strong id="connectionMode">Full CRUD & Monitoring (Pure HTTP/HTTPS JSON REST API)</strong></div></div></article>
-        <div class="security-note"><strong>100% Murni REST API (Tanpa MikroTik Native/Binary API 8728/8729)</strong><p>Website ini sama sekali tidak menggunakan MikroTik Native API (port 8728/8729) maupun library khusus MikroTik. Frontend JavaScript (<code>dashboard.js</code>) berkomunikasi murni menggunakan <code>fetch()</code> ke REST API buatan sendiri di Node.js Express (<code>/api/*</code>), lalu Express meneruskan HTTP method standar (<code>GET</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>) berformat JSON melalui HTTPS (port 443). Service <code>api</code> dan <code>api-ssl</code> pada MikroTik bahkan dapat dinonaktifkan sepenuhnya.</p></div>
+        <article class="panel connection-detail-panel"><div class="connection-detail-status"><span class="connection-large-dot" id="connectionLargeDot"></span><div><span class="section-kicker">REST API CONNECTIVITY</span><h2 id="connectionStatusTitle">Belum diperiksa</h2><p id="connectionStatusDescription">Tekan Refresh data untuk menguji koneksi REST API.</p></div></div><div class="system-list"><div class="system-row"><span>Router identity</span><strong id="connectionIdentity">—</strong></div><div class="system-row"><span>Router address</span><strong id="connectionRouterIp">{{ router_ip }}</strong></div><div class="system-row"><span>Web → Python Flask REST API</span><strong id="connectionWebApiUrl">/rest/* (Python Flask)</strong></div><div class="system-row"><span>Flask → Router HTTPS REST</span><strong id="connectionRestUrl">—</strong></div><div class="system-row"><span>Transport & Protocol</span><strong id="connectionTransport">—</strong></div><div class="system-row"><span>Access mode</span><strong id="connectionMode">Full CRUD & Monitoring (Pure HTTP/HTTPS JSON REST API)</strong></div></div></article>
+        <div class="security-note"><strong>website by BENRI ABRIAN SINAGA - 672024259, TAUFIK TRI WAHYU ADITYA - 672024240, SEBASTIANUS ADE PRIMANDARU - 672024110, BRILLIAN KUSUMA PRAMADHITA - 672024246</strong></div>
       </section>
 
-      <footer class="page-footer"><span><b>MNMS</b> · MikroTik Network Management System</span><span>Node.js Express REST API <i>•</i> <span id="footerRouter">{{ router_ip }}</span></span></footer>
+      <footer class="page-footer"><span><b>MNMS</b> · MikroTik Network Management System</span><span>Python Flask REST API <i>•</i> <span id="footerRouter">{{ router_ip }}</span></span></footer>
     </section>
   </main>
 </div>
@@ -297,7 +301,7 @@
       <div>
         <span class="section-kicker" id="crudModalKicker">CONFIGURATION</span>
         <h3 id="crudModalTitle">Edit Configuration</h3>
-        <p id="crudModalSubtitle">Perubahan akan dikirim langsung ke MikroTik melalui Express REST API.</p>
+        <p id="crudModalSubtitle">Perubahan akan dikirim langsung ke MikroTik melalui Python Flask REST API.</p>
       </div>
       <button type="button" class="mnms-dialog-close" id="closeCrudModal" aria-label="Tutup">×</button>
     </div>

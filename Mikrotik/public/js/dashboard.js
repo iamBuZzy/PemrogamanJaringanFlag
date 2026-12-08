@@ -1,4 +1,4 @@
-/* MNMS v2.0 Frontend: Full Live CRUD & Monitoring via Node.js Express REST API (/api/*). */
+/* MNMS v2.0 Frontend: Full Live CRUD & Monitoring via Python Flask REST API (/rest/*). */
 const byId = (id) => document.getElementById(id);
 const routerIp = document.body.dataset.routerIp || "—";
 
@@ -50,7 +50,7 @@ function formatBits(bits) {
   return `${value.toFixed(0)} bps`;
 }
 
-// Unified REST API client targeting our Node.js Express backend (/api/*).
+// Unified REST API client targeting our Python Flask backend (/rest/*).
 async function apiRequest(method, path, body = undefined) {
   const options = {
     method,
@@ -61,8 +61,19 @@ async function apiRequest(method, path, body = undefined) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
-  const response = await fetch(path, options);
+  let response;
+  try {
+    response = await fetch(path, options);
+  } catch (networkError) {
+    throw new Error(
+      `Gagal menghubungi backend Flask (${window.location.origin}${path}). Pastikan server Flask berjalan dan sertifikat HTTPS dipercaya.`
+    );
+  }
   const payload = await response.json().catch(() => ({}));
+  if (response.status === 401) {
+    window.location.replace("/login");
+    throw new Error(payload.message || "Sesi login berakhir. Mengalihkan ke halaman login...");
+  }
   if (!response.ok || !payload.success) {
     throw new Error(payload.message || `Request gagal (HTTP ${response.status}).`);
   }
@@ -169,7 +180,7 @@ async function ensureInterfaceSuggestions() {
 function openCrudModal({
   kicker = "ROUTEROS CONFIGURATION",
   title = "Configure",
-  subtitle = "Perubahan akan dikirim langsung ke MikroTik melalui REST API Express.",
+  subtitle = "Perubahan akan dikirim langsung ke MikroTik melalui Python Flask REST API.",
   submitLabel = "Save",
   fields = [],
   onSubmit
@@ -1424,12 +1435,12 @@ async function loadConnection() {
     const data = await apiGet("/rest/connection");
     byId("connectionLargeDot").classList.add("online");
     byId("connectionStatusTitle").textContent = "Router connected";
-    byId("connectionStatusDescription").textContent = "Backend Node.js Express berhasil terhubung ke RouterOS REST API.";
+    byId("connectionStatusDescription").textContent = "Backend Python Flask berhasil terhubung ke RouterOS REST API.";
     byId("connectionIdentity").textContent = data.identity;
     byId("sideRouterName").textContent = data.identity;
     byId("connectionRouterIp").textContent = routerIp;
     if (byId("connectionWebApiUrl")) {
-      byId("connectionWebApiUrl").textContent = `${window.location.origin}/api`;
+      byId("connectionWebApiUrl").textContent = `${window.location.origin}/rest`;
     }
     byId("connectionRestUrl").textContent = data.rest_url;
     byId("connectionTransport").textContent = `${data.transport} JSON REST (No Binary API 8728/8729)`;

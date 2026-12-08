@@ -69,6 +69,18 @@ class FakeRouterOSClient:
         self.wireless_profiles = [{".id": "*0", "name": "default", "mode": "none", "default": "true"}]
         self.wireless_clients = []
         self._seq = 100
+        self.valid_credentials = {"admin": "123"}
+        self.unreachable = False
+
+    def verify_credentials(self, username, password):
+        if self.unreachable:
+            raise RouterOSError("Router tidak terhubung atau tidak dapat dijangkau.", 502)
+        clean_user = str(username or "").strip()
+        if not clean_user or not password:
+            raise RouterOSError("Username dan password MikroTik wajib diisi.", 400)
+        if self.valid_credentials.get(clean_user) != password:
+            raise RouterOSError("Username atau password MikroTik salah.", 401)
+        return {"username": clean_user, "router_identity": self.identity["name"]}
 
     def _collections(self):
         return {
@@ -138,13 +150,81 @@ class FakeRouterOSClient:
 
 class FlaskApiTestCase(unittest.TestCase):
     def setUp(self):
+        self.fake_router = FakeRouterOSClient()
         self.app = create_app(
             config_override={"MIKROTIK_HOST": "192.168.22.1", "TESTING": True},
-            client=FakeRouterOSClient(),
+            client=self.fake_router,
         )
         self.client = self.app.test_client()
 
+    def _login(self, username="admin", password="123"):
+        return self.client.post("/login", data={"username": username, "password": password})
+
+    def test_auth_protection_login_and_logout(self):
+        # 1. Internal URLs & endpoints blocked without login
+        root_unauth = self.client.get("/")
+        self.assertEqual(root_unauth.status_code, 302)
+        self.assertIn("/login", root_unauth.headers.get("Location", ""))
+
+        for endpoint in (
+            "/rest/health",
+            "/api/health",
+            "/rest/dashboard",
+            "/rest/interfaces",
+            "/rest/ip-addresses",
+            "/rest/dhcp",
+            "/rest/bandwidth",
+            "/rest/wireless",
+            "/rest/firewall",
+            "/rest/routes",
+            "/rest/system",
+            "/rest/connection",
+        ):
+            res = self.client.get(endpoint)
+            self.assertEqual(res.status_code, 401, f"Expected 401 for {endpoint}")
+            self.assertFalse(res.get_json()["success"])
+
+        # 2. Login page renders dark navy/cyan form
+        login_page = self.client.get("/login")
+        self.assertEqual(login_page.status_code, 200)
+        self.assertIn(b"Masuk ke MNMS", login_page.data)
+
+        # 3. Wrong credentials rejected
+        bad_login = self._login("admin", "salah")
+        self.assertEqual(bad_login.status_code, 401)
+        self.assertIn(b"Username atau password MikroTik salah.", bad_login.data)
+        self.assertEqual(self.client.get("/rest/dashboard").status_code, 401)
+
+        # 4. Unreachable router displays connection failed message
+        self.fake_router.unreachable = True
+        offline_login = self._login("admin", "123")
+        self.assertEqual(offline_login.status_code, 502)
+        self.assertIn(b"Router tidak terhubung", offline_login.data)
+        self.fake_router.unreachable = False
+
+        # 5. Valid MikroTik account logs in and accesses dashboard
+        ok_login = self._login("admin", "123")
+        self.assertEqual(ok_login.status_code, 302)
+        root_auth = self.client.get("/")
+        self.assertEqual(root_auth.status_code, 200)
+        self.assertIn(b"Logout", root_auth.data)
+        self.assertNotIn(b"123", root_auth.data)
+
+        session_info = self.client.get("/rest/auth/session")
+        self.assertEqual(session_info.status_code, 200)
+        self.assertEqual(session_info.get_json()["data"]["username"], "admin")
+
+        # 6. Logout ends session and blocks internal URLs again
+        logout_res = self.client.post("/logout")
+        self.assertEqual(logout_res.status_code, 302)
+        self.assertIn("/login", logout_res.headers.get("Location", ""))
+        self.assertEqual(self.client.get("/").status_code, 302)
+        self.assertEqual(self.client.get("/rest/dashboard").status_code, 401)
+
     def test_dashboard_and_rest_crud_modules(self):
+        login_res = self.client.post("/rest/auth/login", json={"username": "admin", "password": "123"})
+        self.assertEqual(login_res.status_code, 200)
+
         root = self.client.get("/")
         self.assertEqual(root.status_code, 200)
         self.assertIn(b'data-router-ip="192.168.22.1"', root.data)
@@ -152,6 +232,13 @@ class FlaskApiTestCase(unittest.TestCase):
 
         self.assertEqual(self.client.get("/rest/health").status_code, 200)
         self.assertEqual(self.client.get("/api/health").status_code, 200)
+        self.assertEqual(self.client.get("/rest/dashboard").status_code, 200)
+        self.assertEqual(self.client.get("/rest/interfaces").status_code, 200)
+        self.assertEqual(self.client.get("/rest/dhcp").status_code, 200)
+        self.assertEqual(self.client.get("/rest/firewall").status_code, 200)
+        self.assertEqual(self.client.get("/rest/routes").status_code, 200)
+        self.assertEqual(self.client.get("/rest/system").status_code, 200)
+        self.assertEqual(self.client.get("/rest/connection").status_code, 200)
 
         # IP Address CRUD
         ip_create = self.client.post("/rest/ip-addresses", json={"address": "10.10.10.1/24", "interface": "ether2"})

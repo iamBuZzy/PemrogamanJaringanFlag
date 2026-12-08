@@ -148,6 +148,45 @@ class RouterOSClient:
         except Exception:
             return False
 
+    def verify_credentials(self, username: str, password: str) -> dict:
+        clean_user = str(username or "").strip()
+        if not clean_user or password is None or password == "":
+            raise RouterOSError("Username dan password MikroTik wajib diisi.", 400)
+
+        url = f"{self.base_url}/system/identity"
+        try:
+            response = requests.get(
+                url,
+                auth=(clean_user, password),
+                headers={
+                    "Accept": "application/json",
+                    "User-Agent": "MNMS-Flask/2.0",
+                },
+                timeout=self.timeout,
+                verify=self.verify_tls,
+            )
+            if response.status_code == 401:
+                raise RouterOSError("Username atau password MikroTik salah.", 401)
+            if response.status_code == 403:
+                raise RouterOSError(
+                    "Akun MikroTik tidak memiliki izin REST API (policy read dan rest-api).",
+                    403,
+                )
+            self._raise_http_error(response)
+            data = self._decode_response(response)
+            router_name = data.get("name", "MikroTik") if isinstance(data, dict) else "MikroTik"
+            return {"username": clean_user, "router_identity": router_name}
+        except RouterOSError:
+            raise
+        except request_exceptions.SSLError as exc:
+            raise RouterOSError("Verifikasi TLS ke MikroTik gagal. Periksa sertifikat CA router.", 502) from exc
+        except request_exceptions.Timeout as exc:
+            raise RouterOSError("Koneksi ke MikroTik timeout. Router tidak merespons.", 504) from exc
+        except request_exceptions.ConnectionError as exc:
+            raise RouterOSError("Router tidak terhubung atau tidak dapat dijangkau.", 502) from exc
+        except request_exceptions.RequestException as exc:
+            raise RouterOSError("Gagal menghubungi MikroTik untuk verifikasi login.", 502) from exc
+
     def get(self, endpoint: str, params=None):
         return self._request("GET", endpoint, params=params)
 

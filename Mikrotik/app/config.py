@@ -1,4 +1,5 @@
 """Konfigurasi MNMS Flask dan normalisasi path sertifikat."""
+from datetime import timedelta
 import os
 from pathlib import Path
 
@@ -48,3 +49,9 @@ class Config:
     MIKROTIK_PASSWORD = os.getenv("MIKROTIK_PASSWORD", "")
     MIKROTIK_VERIFY_TLS = get_tls_verify_value()
     MIKROTIK_TIMEOUT = max(float(os.getenv("MIKROTIK_TIMEOUT", "30")), 30.0)
+
+    PERMANENT_SESSION_LIFETIME = timedelta(minutes=max(int(os.getenv("SESSION_LIFETIME_MINUTES", "60")), 1))
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = get_web_https_config()[0]
+    SESSION_REFRESH_EACH_REQUEST = True

@@ -6,5 +6,6 @@ __pycache__/
 .env.*
 !.env.example
 certs/*.key
+certs/backup/
 .DS_Store
 Thumbs.db

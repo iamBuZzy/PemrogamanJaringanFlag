@@ -1,5 +1,5 @@
 """Flask REST API Blueprint (/rest/* dan /api/*) untuk MNMS Full CRUD."""
-from flask import Blueprint, current_app, jsonify, request
+from flask import Blueprint, current_app, jsonify, request, session
 
 
 def get_service():
@@ -28,6 +28,45 @@ def mutated(data, status_code, message, *cache_prefixes):
 
 def create_api_blueprint(name="api"):
     bp = Blueprint(name, __name__)
+
+    @bp.before_request
+    def require_authenticated_session():
+        if request.method == "OPTIONS":
+            return None
+        if request.endpoint in {f"{name}.auth_login", f"{name}.auth_logout"}:
+            return None
+        if not session.get("authenticated"):
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "message": "Sesi login tidak valid atau telah berakhir. Silakan login terlebih dahulu.",
+                    }
+                ),
+                401,
+            )
+        return None
+
+    @bp.post("/auth/login")
+    def auth_login():
+        body = json_body()
+        username = str(body.get("username", "")).strip()
+        password = body.get("password", "")
+        auth_result = current_app.extensions["router_client"].verify_credentials(username, password)
+        session.clear()
+        session["authenticated"] = True
+        session["username"] = auth_result["username"]
+        session.permanent = True
+        return success(auth_result, message="Login berhasil.")
+
+    @bp.post("/auth/logout")
+    def auth_logout():
+        session.clear()
+        return success({"authenticated": False}, message="Logout berhasil.")
+
+    @bp.get("/auth/session")
+    def auth_session():
+        return success({"authenticated": True, "username": session.get("username", "")})
 
     @bp.get("/health")
     def health():

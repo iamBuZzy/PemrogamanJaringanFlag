@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>Login — MNMS Network Operations</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="login-body">
+  <main class="login-shell">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="login-brand">
+        <div class="brand-icon"><span class="brand-pulse"></span><span class="brand-m">M</span></div>
+        <div class="brand-copy">
+          <strong>MNMS</strong>
+          <small>NETWORK OPERATIONS</small>
+        </div>
+        <span class="login-tls-badge">HTTPS</span>
+      </div>
+
+      <div class="login-heading">
+        <span class="eyebrow">ROUTEROS AUTHENTICATION</span>
+        <h1 id="loginTitle">Masuk ke MNMS<span class="heading-period">.</span></h1>
+        <p>Gunakan akun MikroTik RouterOS yang terdaftar pada router <code>{{ router_ip }}</code>.</p>
+      </div>
+
+      {% if error %}
+      <div class="login-error" role="alert" id="loginError">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" action="/login" class="login-form" id="loginForm" autocomplete="on">
+        <label class="mnms-field" for="loginUsername">
+          <span>USERNAME MIKROTIK</span>
+          <input
+            type="text"
+            id="loginUsername"
+            name="username"
+            value="{{ username }}"
+            placeholder="Contoh: admin"
+            autocomplete="username"
+            required
+            autofocus
+          >
+        </label>
+
+        <label class="mnms-field" for="loginPassword">
+          <span>PASSWORD</span>
+          <input
+            type="password"
+            id="loginPassword"
+            name="password"
+            placeholder="Masukkan password akun RouterOS"
+            autocomplete="current-password"
+            required
+          >
+        </label>
+
+        <button type="submit" class="login-submit" id="loginSubmit">
+          <span class="login-submit-text">Masuk ke Dashboard</span>
+        </button>
+      </form>
+
+      <div class="login-foot">
+        <span><i class="shield-mark">◈</i> Autentikasi diverifikasi langsung via RouterOS HTTPS REST API</span>
+        <small>Target Router: {{ router_ip }}:443</small>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const form = document.getElementById("loginForm");
+      const button = document.getElementById("loginSubmit");
+      const label = button && button.querySelector(".login-submit-text");
+      if (!form || !button || !label) return;
+      form.addEventListener("submit", function () {
+        button.disabled = true;
+        label.textContent = "Memverifikasi ke MikroTik...";
+      });
+    })();
+  </script>
+</body>
+</html>
